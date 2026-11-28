@@ -4,9 +4,7 @@ A colorful, static, encrypted engineering-progress dashboard built with **React,
 
 ## Features
 
-- **Overview:** pastel bento tiles, contribution skyline, LeetCode goal orbit, AWS mission rail, revision queue.
-- **Competitive coding:** LeetCode solved/difficulty/topic breakdown, calendar mosaic, latest submissions; Codeforces rating history, distinct solved problems, rating distribution.
-- **GitHub:** public repositories, activity, merged PRs, optional authenticated contribution calendar.
+- **Overview:** summary tiles, combined engineering activity mosaic, LeetCode goal, Codeforces rating, AWS milestones and saved revision queue.
 - **AWS Billing:** eight completed foundations plus five development phases (35 exact milestones, 10 initially complete), loaded from `docs/billing-pipeline-milestones.md` during encrypted dashboard collection; editable checkboxes saved encrypted locally.
 - **Reports:** daily history, seven-snapshot comparisons, export Markdown progress report.
 - **Workspace:** strong-passphrase decrypt screen, 15-minute idle lock, light/dark mode, encrypted progress-settings import/export.
@@ -90,7 +88,7 @@ npm run selftest    # verify Node encryption/decryption and integrity failure
 ```text
 src/
   App.tsx                  authenticated shell, navigation, session lock
-  pages/                   dashboard, coding, Work, projects, reports
+  pages/                   dashboard, projects, reports
   components/Visuals.tsx  custom charts and visual primitives
   styles/app.css           bento layout, themes, responsive styling
   lib/                     Web Crypto and local encrypted preferences
