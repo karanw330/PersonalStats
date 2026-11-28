@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActionIcon, Button, TextInput, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
+import { ActionIcon, Button, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArrowRight, IconBolt, IconBriefcase, IconBrandGithub, IconChartDots3, IconCode, IconLayoutDashboard, IconLock, IconLockOpen, IconMoon, IconRefresh, IconSearch, IconSettings, IconSun, IconTimeline, IconChartBar, IconDownload, IconUpload, IconShieldLock, IconX } from '@tabler/icons-react';
+import { IconArrowRight, IconBolt, IconBriefcase, IconBrandGithub, IconChartDots3, IconCode, IconLayoutDashboard, IconLock, IconLockOpen, IconMoon, IconRefresh, IconSettings, IconSun, IconTimeline, IconChartBar, IconDownload, IconUpload, IconShieldLock, IconX } from '@tabler/icons-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { DashboardData, NavPage } from './types';
 import { loadDashboard } from './lib/crypto';
@@ -31,8 +31,8 @@ export default function App(){
  const [password,setPassword]=useState('');const [entered,setEntered]=useState('');
  const [data,setData]=useState<DashboardData|null>(null);const [changes,setChanges]=useState<LocalChanges|null>(null);
  const [error,setError]=useState('');const [loading,setLoading]=useState(false);const [refreshing,setRefreshing]=useState(false);
- const [command,setCommand]=useState(false);const [query,setQuery]=useState('');const [settings,setSettings]=useState(false);
- const [importing,setImporting]=useState(false);const inputRef=useRef<HTMLInputElement|null>(null);
+ const [settings,setSettings]=useState(false);
+ const [importing,setImporting]=useState(false);
  const lastActivity=useRef(Date.now());
  // Delete only the retired Resume Hub database; keep all current workspace preferences.
  useEffect(() => {
@@ -43,11 +43,10 @@ export default function App(){
   });
  }, []);
 
- const navigate=(v:NavPage)=>{setPage(v);location.hash=v;setCommand(false)};
+ const navigate=(v:NavPage)=>{setPage(v);location.hash=v};
  const lock=()=>{setData(null);setChanges(null);setPassword('');setEntered('');setPage('overview');setSettings(false);location.hash='';};
  useEffect(()=>{const h=()=>setPage(resolveHash());window.addEventListener('hashchange',h);return()=>window.removeEventListener('hashchange',h)},[]);
  useEffect(()=>{if(!data)return;const activity=()=>lastActivity.current=Date.now();for(const ev of ['pointerdown','keydown','touchstart','scroll'])window.addEventListener(ev,activity,{passive:true});const interval=setInterval(()=>{if(Date.now()-lastActivity.current>IDLE_MS)lock()},15_000);const visibility=()=>{if(document.visibilityState==='visible'&&Date.now()-lastActivity.current>IDLE_MS)lock()};document.addEventListener('visibilitychange',visibility);return()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visibility);for(const ev of ['pointerdown','keydown','touchstart','scroll'])window.removeEventListener(ev,activity)}},[data]);
- useEffect(()=>{const hotkeys=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(data)setCommand(true)}if(e.key==='Escape')setCommand(false)};window.addEventListener('keydown',hotkeys);return()=>window.removeEventListener('keydown',hotkeys)},[data]);
  async function unlock(e?:React.FormEvent){e?.preventDefault();if(!entered.trim())return;setLoading(true);setError('');try{
   const result=await loadDashboard(entered);if(result.schema!==1||!result.phases)throw new Error('Invalid dashboard data');
   const local=await loadLocalChanges(entered);setPassword(entered);setData(result);
@@ -79,18 +78,16 @@ export default function App(){
   </form><div className="auth-foot"><IconShieldLock size={16}/> Encrypted data · Decrypted only in your browser</div></div>
   <div className="auth-caption">DEVPULSE <span>✳</span> ENGINEERING, IN MOTION</div>
  </div>;
- const current= NAV.find(n=>n.id===page);
  return <div className="app-stage"><div className="app-shell">
   <header className="topbar"><div className="brand" onClick={()=>navigate('overview')} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&navigate('overview')}><span className="brand-mark"><IconBolt size={23}/></span><span className="brand-name">devpulse<span>.</span></span></div>
    <nav className="nav-pills" aria-label="Main navigation">{NAV.map(({id,label,Icon})=><button type="button" key={id} className={`nav-pill ${page===id?'active':''}`} onClick={()=>navigate(id)} aria-current={page===id?'page':undefined}>{page===id&&<motion.span layoutId="active-nav-pill" className="nav-pill-background" transition={reduceMotion?{duration:0}:{type:'spring',stiffness:420,damping:37}}/>}<Icon size={17} stroke={1.75}/><span>{label}</span></button>)}</nav>
-   <div className="top-actions"><Tooltip label="Search (Ctrl+K)"><ActionIcon variant="subtle" size={39} radius="xl" color="dark" onClick={()=>setCommand(true)} aria-label="Search"><IconSearch size={19}/></ActionIcon></Tooltip>
+   <div className="top-actions"><span className="last-sync header-snapshot" title="Date of the latest dashboard snapshot"><span className="status-dot" aria-hidden="true"/><span className="snapshot-copy"><span>Snapshot </span><time dateTime={view.updatedAt}>{prettyDate(view.updatedAt)}</time></span></span>
     <Tooltip label="Refresh all public data"><ActionIcon variant="subtle" size={39} radius="xl" color="dark" onClick={()=>void refresh()} loading={refreshing} aria-label="Refresh dashboard data"><IconRefresh size={19}/></ActionIcon></Tooltip>
     <button className="theme-toggle" onClick={()=>setColorScheme(colorScheme==='dark'?'light':'dark')} title="Toggle theme">{colorScheme==='dark'?<IconSun size={20}/>:<IconMoon size={20}/>}</button>
     <Menu shadow="md" position="bottom-end"><Menu.Target><button className="avatar-menu" title="Workspace options">K</button></Menu.Target><Menu.Dropdown><Menu.Item leftSection={<IconSettings size={16}/>} onClick={configButton}>Settings & backup</Menu.Item><Menu.Item leftSection={<IconLock size={16}/>} color="red" onClick={lock}>Lock workspace</Menu.Item></Menu.Dropdown></Menu>
    </div>
   </header>
-  <main className="main-content"><motion.div key={`intro-${page}`} className="page-intro" initial={reduceMotion?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reduceMotion?0:.28,ease:'easeOut'}}><div><span className="intro-kicker">YOUR ENGINEERING WORKSPACE <span className="intro-star">✳</span> {page.toUpperCase()}</span><h1>{({overview:'Build. Learn. Repeat.',coding:'Solve the next one.',github:'Proof of work.',projects:'In the making.',review:'The bigger picture.'} as Record<NavPage,string>)[page]}</h1><p>{({overview:'A little progress, every single day. It all adds up.',coding:'LeetCode, Codeforces and the problems worth revisiting.',github:'Project evidence, source links and meaningful open-source work.',projects:'Every milestone of the AWS Billing pipeline, tracked.',review:'Look beyond today. Measure the weeks that matter.'} as Record<NavPage,string>)[page]}</p></div>
-   <div className="intro-right"><span className="last-sync"><span className="status-dot"/> Snapshot {prettyDate(view.updatedAt)}</span><Button variant="filled" color="dark" radius="xl" className="quick-btn" leftSection={<IconBolt size={17}/>} onClick={()=>navigate('projects')}>View milestones</Button></div></motion.div>
+  <main className="main-content" aria-label={NAV.find(n=>n.id===page)?.label}>
   <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0,y:-6}} transition={{duration:reduceMotion?0:.26,ease:'easeOut'}}>
    {page==='overview'&&<Overview data={view} navigate={navigate} milestoneActivity={changes?.milestoneActivity}/>}
    {page==='coding'&&<Coding data={view} changes={changes!} update={updateChanges}/>}
@@ -100,7 +97,6 @@ export default function App(){
   </motion.div></AnimatePresence></main>
   <footer className="site-footer"><span><span className="footer-dot">✳</span> Made to track the work, not the noise.</span><span>DEV PULSE <span className="footer-sep">/</span> 2026</span></footer>
  </div>
- <Modal opened={command} onClose={()=>setCommand(false)} title={<b>Jump somewhere</b>} centered radius="xl" size="md"><TextInput ref={inputRef} placeholder="Search pages..." leftSection={<IconSearch size={18}/>} value={query} onChange={e=>setQuery(e.currentTarget.value)} autoFocus/><div className="command-results">{NAV.filter(x=>x.label.toLowerCase().includes(query.toLowerCase())||x.id.includes(query.toLowerCase())).map(({id,label,Icon})=><button key={id} onClick={()=>{navigate(id);setQuery('')}}><Icon size={18}/><span>{label}</span><IconArrowRight size={15}/></button>)}</div></Modal>
  <Modal opened={settings} onClose={()=>setSettings(false)} title="Workspace settings" centered radius="xl" size="md"><div className="settings-body">
  <div><h3>Private data backup</h3><p>Manual changes are encrypted locally on this device. Download a password-encrypted backup to transfer them to another device.</p></div>
  <Button variant="light" leftSection={<IconDownload size={17}/>} onClick={()=>exportChanges(changes!,password).then(()=>notifications.show({message:'Encrypted backup downloaded'})).catch(()=>notifications.show({color:'red',message:'Backup failed'}))}>Export encrypted changes</Button>
