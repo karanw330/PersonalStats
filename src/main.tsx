@@ -7,7 +7,6 @@ import { Notifications } from '@mantine/notifications';
 import App from './App';
 import './styles/app.css';
 import './styles/responsive.css';
-import './styles/work.css';
 import './styles/motion.css';
 
 const theme = createTheme({
