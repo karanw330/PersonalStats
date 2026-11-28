@@ -20,7 +20,7 @@ export function mergeArchive(archive:MonthArchive={},snapshots:Snapshot[]=[]):Mo
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.date))continue;
   const month=s.date.slice(0,7),entry={...next[month]};
   for(const key of ['leetcode','codeforces'] as const){
-   const value=s[key];if(value!==null&&Number.isFinite(value)&&(!entry[key]||entry[key]!.date<=s.date))entry[key]={date:s.date,value};
+   const value=s[key];if(value!==null&&Number.isFinite(value)&&(!entry[key]||entry[key]!.date<s.date))entry[key]={date:s.date,value};
   }
   next[month]=entry;
  }
@@ -33,8 +33,9 @@ export function metricChange(archive:MonthArchive,month:string,key:'leetcode'|'c
 function dayOfUnix(seconds:number){return Number.isFinite(seconds)&&seconds>0?new Date(seconds*1000).toISOString().slice(0,10):''}
 export function monthReport(data:DashboardData,changes:LocalChanges,month:string,today=localDate()){
  const archive=mergeArchive(data.monthlyArchive,data.weekly);
+ const observed=data.updatedAt.slice(0,10);
+ if(observed<=today){for(const key of ['leetcode','codeforces'] as const){const value=key==='leetcode'?data.leetcode.solved:data.codeforces.rating;if(data.sources[key]?.error===null&&value!==null&&Number.isFinite(value)){const m=observed.slice(0,7),entry={...archive[m]};if(!entry[key]||entry[key]!.date<=observed)entry[key]={date:observed,value};archive[m]=entry}}}
  const monthEnd=monthShift(month,1)+'-01';
- const cutoff=monthEnd<=today?monthEnd:today;
  const hasDay=(day:string)=>day.startsWith(month+'-')&&day<=today;
  const fromCalendar=(calendar:Record<string,number>|undefined)=>new Set(Object.entries(calendar||{}).filter(([d,n])=>hasDay(d)&&n>0).map(([d])=>d));
  const lc=fromCalendar(data.leetcode.calendar),gh=fromCalendar(data.github.activity),cf=fromCalendar(data.codeforces.calendar),milestones=new Set<string>();
