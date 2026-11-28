@@ -17,16 +17,8 @@ export function GithubPage({data}:{data:DashboardData}){
  const next=data.phases.flatMap(p=>p.milestones.map(m=>({...m,phase:p.title}))).find(m=>!m.done);
 
  return <div className="bento-grid github-grid impact-grid">
-  <section className="bento-card span-12 impact-hero">
-   <div className="impact-hero-copy"><span className="overline">ENGINEERING WORK / EVIDENCE FIRST</span>
-    <h2>Things I've built.<br/><em>Things I can explain.</em></h2>
-    <p>A shortlist of projects and real contributions worth discussing. No vanity metrics, raw event feed or automatically generated achievement claims.</p>
-   </div>
-   <a className="pill-link" href={`https://github.com/${data.github.username}`} target="_blank" rel="noreferrer">GitHub profile <IconArrowUpRight size={17}/></a>
-  </section>
-
   <section className="bento-card span-12">
-   <div className="card-head"><div className="card-title"><span className="card-icon lavender-icon"><IconCode size={22}/></span><h2>Featured engineering projects</h2></div><span className="little-pill">SOURCE-LINKED</span></div>
+   <div className="card-head"><div className="card-title"><span className="card-icon lavender-icon"><IconCode size={22}/></span><h2>Featured engineering projects</h2></div><a className="pill-link" href={`https://github.com/${data.github.username}`} target="_blank" rel="noreferrer">GitHub profile <IconArrowUpRight size={17}/></a></div>
    <div className="impact-projects">
     <div className="impact-project impact-purple">
      <span className="overline">01 / EVENT-DRIVEN BACKEND</span>
