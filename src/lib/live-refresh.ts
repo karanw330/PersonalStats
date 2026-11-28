@@ -98,6 +98,20 @@ async function refreshCodeforces(old: CF): Promise<CF> {
   const day=new Date(timestamp*1000).toISOString().slice(0,10);
   calendar[day]=(calendar[day]||0)+1;
  }
+ const solvedCalendar:Record<string,number>={};
+ const solvedByDay=new Map<string,Set<string>>();
+ for(const submission of submissions){
+  if(submission?.verdict!=='OK')continue;
+  const timestamp=Number(submission.creationTimeSeconds);
+  if(!Number.isFinite(timestamp)||timestamp<=0)continue;
+  const problem=asObject(submission.problem);
+  const key=problem.contestId!=null&&problem.index!=null?'contest:'+problem.contestId+'/'+problem.index:problem.name?'name:'+problem.name:null;
+  if(!key)continue;
+  const day=new Date(timestamp*1000).toISOString().slice(0,10);
+  const keys=solvedByDay.get(day)||new Set<string>();
+  keys.add(key);solvedByDay.set(day,keys);
+ }
+ for(const [day,keys] of solvedByDay)solvedCalendar[day]=keys.size;
  const keys = new Set<string>();
  const difficulty: Record<string, number> = {};
  for (const submission of submissions) {
@@ -112,7 +126,7 @@ async function refreshCodeforces(old: CF): Promise<CF> {
   if (rating !== null) difficulty[String(rating)] = (difficulty[String(rating)] || 0) + 1;
  }
  return { ...old, rating: numeric(profile.rating), maxRating: numeric(profile.maxRating),
-  rank: profile.rank || null, contests, solved: keys.size, difficulty, calendar };
+  rank: profile.rank || null, contests, solved: keys.size, difficulty, calendar, solvedCalendar };
 }
 async function refreshGitHub(old: Github): Promise<Github> {
  const user = encodeURIComponent(old.username);
