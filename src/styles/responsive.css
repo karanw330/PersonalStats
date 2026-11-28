@@ -78,7 +78,7 @@
   .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Mobile: true edge-to-edge shell and a reachable six-tab bottom navigation. */
+/* Mobile: true edge-to-edge shell and a reachable three-tab bottom navigation. */
 @media (max-width: 650px) {
   html { scroll-padding-bottom: 90px; }
   body { overflow-x: clip; }
@@ -96,7 +96,7 @@
   .theme-toggle, .avatar-menu { width: 40px; height: 40px; }
   .nav-pills {
     position: fixed; inset: auto 0 0; z-index: 100;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%; margin: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     gap: 3px; overflow: visible; background: var(--shell);
     border-top: 1px solid var(--outline);
@@ -274,3 +274,12 @@
 }
 @media(max-width:780px){.engineering-body{grid-template-columns:minmax(0,1fr) minmax(76px,100px);gap:10px}.work-card .engineering-summary strong{font-size:23px}}
 @media(max-width:440px){.engineering-body{grid-template-columns:minmax(0,1fr)}.work-card .engineering-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-row:1}.engineering-calendar{max-width:100%}}
+
+/* Keep the 100 Club footprint, but enlarge its content. */
+@media(min-width:781px){
+ .overview-grid>.orbit-card .goal-orbit{width:clamp(120px,46%,156px)!important;height:auto!important;aspect-ratio:1}
+ .overview-grid>.orbit-card .orbit-text strong{font-size:28px}
+ .overview-grid>.orbit-card .orbit-text small{font-size:8px}
+ .overview-grid>.orbit-card .orbit-copy strong{font-size:clamp(29px,3vw,42px);white-space:nowrap;line-height:1.15}
+ .overview-grid>.orbit-card .orbit-copy p{font-size:13px}
+}
