@@ -299,3 +299,30 @@
 /* Full-viewport workspace: retain internal card gutters, not an outer frame. */
 .app-stage{display:block;width:100%;min-height:100dvh;padding:0}
 .app-shell{width:100%;max-width:none;min-height:100dvh;border-radius:0;box-shadow:none}
+
+/* Monthly review: compact comparisons and historical records, not another dashboard. */
+.monthly-reports{display:grid;gap:12px}
+.monthly-toolbar,.monthly-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.monthly-toolbar{justify-content:space-between;padding-block:14px}
+.monthly-controls .circle-more:disabled{opacity:.35;cursor:default;transform:none}
+.monthly-controls .mantine-Select-root{width:170px}
+.monthly-muted{font-size:11px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.monthly-table-head,.monthly-table-row{display:grid;grid-template-columns:minmax(125px,1.2fr) minmax(85px,.8fr) minmax(85px,.8fr) minmax(155px,1.4fr);gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--outline);font-size:13px}
+.monthly-table-head{font-size:10px;font-weight:750;color:var(--muted)}
+.monthly-table-row b{font-size:19px;font-variant-numeric:tabular-nums}
+.monthly-table-row small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.monthly-table-row>div>strong{font-size:12px}
+.monthly-detail-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}
+.monthly-delivery-group h3{font-size:14px;margin:14px 0 4px}
+.monthly-delivery{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid var(--outline)}
+.monthly-delivery svg{flex-shrink:0;color:#58ac8b}
+.monthly-delivery strong,.monthly-delivery small{display:block;font-size:12px;line-height:1.5}
+.monthly-delivery small{color:var(--muted);font-size:10px}
+.monthly-activity{margin-bottom:16px}
+.monthly-activity>div:first-child{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px}
+.monthly-activity .diff-track{height:8px}
+.monthly-reflection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.monthly-reflection>div{min-width:0}
+.monthly-reflection strong{font-size:13px}
+.monthly-reflection p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:780px){.monthly-detail-grid,.monthly-reflection{grid-template-columns:minmax(0,1fr)}.monthly-table{overflow-x:auto}.monthly-table-head,.monthly-table-row{min-width:550px}.monthly-controls{gap:6px}.monthly-controls .mantine-Select-root{width:145px}}
