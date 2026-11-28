@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActionIcon, Button, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconArrowRight, IconBolt, IconBriefcase, IconBrandGithub, IconChartDots3, IconCode, IconLayoutDashboard, IconLock, IconLockOpen, IconMoon, IconRefresh, IconSettings, IconSun, IconTimeline, IconChartBar, IconDownload, IconUpload, IconShieldLock, IconX } from '@tabler/icons-react';
+import { IconArrowRight, IconBolt, IconChartDots3, IconLayoutDashboard, IconLock, IconLockOpen, IconMoon, IconRefresh, IconSettings, IconSun, IconTimeline, IconChartBar, IconDownload, IconUpload, IconShieldLock, IconX } from '@tabler/icons-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import type { DashboardData, NavPage } from './types';
 import { loadDashboard } from './lib/crypto';
@@ -10,14 +10,12 @@ import { eraseLegacyResumeStorage } from './lib/legacy-resume-cleanup';
 import { loadLocalChanges, saveLocalChanges, exportChanges, importChanges, type LocalChanges } from './lib/preferences';
 import { prettyDate } from './lib/utils';
 import { Overview } from './pages/Overview';
-import { Coding } from './pages/Coding';
-import { GithubPage } from './pages/Github';
 import { Projects } from './pages/Projects';
 import { Review } from './pages/Review';
 
 const NAV: {id:NavPage;label:string;Icon:typeof IconBolt}[]=[
- {id:'overview',label:'Dashboard',Icon:IconLayoutDashboard},{id:'coding',label:'Progress',Icon:IconCode},
- {id:'github',label:'Work',Icon:IconBriefcase},{id:'projects',label:'Projects',Icon:IconTimeline},
+ {id:'overview',label:'Dashboard',Icon:IconLayoutDashboard},
+ {id:'projects',label:'Projects',Icon:IconTimeline},
 {id:'review',label:'Reports',Icon:IconChartBar}
 ];
 const IDLE_MS=15*60_000;
@@ -90,8 +88,6 @@ export default function App(){
   <main className="main-content" aria-label={NAV.find(n=>n.id===page)?.label}>
   <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0,y:-6}} transition={{duration:reduceMotion?0:.26,ease:'easeOut'}}>
    {page==='overview'&&<Overview data={view} navigate={navigate} milestoneActivity={changes?.milestoneActivity}/>}
-   {page==='coding'&&<Coding data={view} changes={changes!} update={updateChanges}/>}
-   {page==='github'&&<GithubPage data={view}/>}
    {page==='projects'&&<Projects data={view} changes={changes!} update={updateChanges}/>}
    {page==='review'&&<Review data={view}/>}
   </motion.div></AnimatePresence></main>
