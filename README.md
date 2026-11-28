@@ -9,7 +9,7 @@ A colorful, static, encrypted engineering-progress dashboard built with **React,
 - **GitHub:** public repositories, activity, merged PRs, optional authenticated contribution calendar.
 - **AWS Billing:** eight completed foundations plus five development phases (35 exact milestones, 10 initially complete), loaded from `docs/billing-pipeline-milestones.md` during encrypted dashboard collection; editable checkboxes saved encrypted locally.
 - **Reports:** daily history, seven-snapshot comparisons, export Markdown progress report.
-- **Workspace:** strong-passphrase decrypt screen, 15-minute idle lock, light/dark mode, keyboard navigation via `Ctrl + K`, encrypted progress-settings import/export.
+- **Workspace:** strong-passphrase decrypt screen, 15-minute idle lock, light/dark mode, encrypted progress-settings import/export.
 
 ## Requirements
 
