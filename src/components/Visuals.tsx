@@ -44,9 +44,12 @@ export function ActivityMosaic({calendar,weeks=16,details}:{calendar:Record<stri
  return <div className="mosaic-wrap"><div className="mosaic" style={{gridTemplateColumns:`repeat(${weeks},minmax(0,1fr))`}}>{boxes.map(d=>{
   if(d>today)return <div key={d} className="mosaic-cell mosaic-future" aria-hidden="true"/>;
   const n=calendar[d]||0;
-  const label=engineering?`${dayLabel(d,0,'').split(' · ')[0]} · ${details[d]?.join(' · ')||'No recorded activity'}`:dayLabel(d,n,n===1?'submission':'submissions');
+  const dateLabel=dayLabel(d,0,'').split(' · ')[0];
+  const lines=engineering?(details?.[d]?.length?details[d]:['No recorded activity']):[dayLabel(d,n,n===1?'submission':'submissions').split(' · ')[1]];
+  const label=[dateLabel,...lines].join(' · ');
+  const tooltip=<div className="mosaic-tooltip"><strong>{dateLabel}</strong>{lines.map((line,i)=><div key={i}>{line}</div>)}</div>;
   const level=engineering?Math.min(n,4):n===0?0:n<3?1:n<6?2:n<10?3:4;
-  return <Tooltip key={d} label={label} withArrow withinPortal openDelay={0} position="top" events={{hover:true,focus:true,touch:true}}><div aria-label={label} tabIndex={0} className="mosaic-cell" data-level={level}/></Tooltip>;
+  return <Tooltip key={d} label={tooltip} multiline w={280} withArrow withinPortal openDelay={0} position="top" events={{hover:true,focus:true,touch:true}}><div aria-label={label} tabIndex={0} className="mosaic-cell" data-level={level}/></Tooltip>;
  })}</div><div className="mosaic-legend"><span>{engineering?'No recorded activity':'Less'}</span>{[0,1,2,3,4].map(x=><i key={x} data-level={x}/>)}<span>{engineering?'4 sources':'More'}</span></div></div>
 }
 export function DifficultyStack({easy,medium,hard}:{easy:number;medium:number;hard:number}){
