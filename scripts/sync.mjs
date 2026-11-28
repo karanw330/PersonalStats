@@ -131,8 +131,22 @@ async function cf() {
    const day=new Date(timestamp*1000).toISOString().slice(0,10);
    calendar[day]=(calendar[day]||0)+1;
  }
+ const solvedCalendar={};
+ const solvedByDay=new Map();
+ for(const submission of submissions){
+  if(submission?.verdict!=='OK')continue;
+  const timestamp=Number(submission.creationTimeSeconds);
+  if(!Number.isFinite(timestamp)||timestamp<=0)continue;
+  const problem=submission.problem||{};
+  const key=problem.contestId!=null&&problem.index!=null?'contest:'+problem.contestId+'/'+problem.index:problem.name?'name:'+problem.name:null;
+  if(!key)continue;
+  const day=new Date(timestamp*1000).toISOString().slice(0,10);
+  const keys=solvedByDay.get(day)||new Set();
+  keys.add(key);solvedByDay.set(day,keys);
+ }
+ for(const [day,keys] of solvedByDay)solvedCalendar[day]=keys.size;
  console.log(`[codeforces] Fetched ${submissions.length} submissions in ${pages} page(s); distinct accepted problems: ${solved}`);
- return {handle:cfhandle,rating:number(profile.rating),maxRating:number(profile.maxRating),rank:profile.rank||null,contests,solved,difficulty,calendar};
+ return {handle:cfhandle,rating:number(profile.rating),maxRating:number(profile.maxRating),rank:profile.rank||null,contests,solved,difficulty,calendar,solvedCalendar};
 }
 
 // Failures do not fabricate stats: preserve the previous successful snapshot where possible.
