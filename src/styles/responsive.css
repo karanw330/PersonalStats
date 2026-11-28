@@ -224,3 +224,53 @@
 @media(max-width:380px){
  .header-snapshot .snapshot-copy{font-size:9px}
 }
+
+/* Compact, content-driven cards. Use freed calendar width for other widgets. */
+.overview-grid > .orbit-card,.overview-grid > .work-card,.overview-grid > .difficulty-card{min-height:0}
+.overview-grid .orbit-card,.coding-grid .coding-target{display:flex;flex-direction:column}
+.overview-grid .orbit-center,.coding-grid .goal-hero{margin:8px 0;gap:12px;flex:1;flex-wrap:nowrap}
+.overview-grid .orbit-copy{flex:0 1 auto}
+.overview-grid .orbit-copy p{margin:5px 0 10px}
+.overview-grid .orbit-copy strong{font-size:29px}
+.coding-grid .coding-target .giant-number{font-size:42px;letter-spacing:-1.5px}
+.coding-grid .coding-target .pill-link{padding:8px 10px}
+.engineering-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,110px);gap:12px;align-items:center}
+.engineering-calendar{min-width:0;max-width:320px}
+.work-card .mosaic-wrap{max-width:320px;margin-top:0}
+.work-card .engineering-summary{display:grid;gap:12px;margin:0;align-content:center}
+.work-card .engineering-summary strong{font-size:27px}
+.work-card .engineering-range{font-size:10px;margin-top:6px}
+.work-card .mosaic-legend,.coding-grid .mosaic-legend{margin-top:7px;gap:4px;flex-wrap:wrap}
+.work-card .engineering-note{margin-top:9px;line-height:1.45}
+.coding-grid .coding-mosaic .mosaic-wrap{max-width:300px;margin-top:6px}
+.coding-grid .coding-mosaic .muted-note{margin:0 0 7px}
+.coding-grid .coding-mosaic .mosaic-summary{margin-top:7px}
+.overview-grid .difficulty-card .muted-note{margin-bottom:6px}
+.overview-grid .difficulty-card .difficulty-bars,.coding-grid .coding-breakdown .difficulty-bars{gap:10px}
+.overview-grid .difficulty-card .diff-track,.coding-grid .coding-breakdown .diff-track{height:9px}
+.coding-grid .coding-breakdown .difficulty-large{font-size:30px;margin-top:8px}
+@media(min-width:1150px){
+ .overview-grid>.orbit-card,.coding-grid>.coding-target{grid-column:span 3}
+ .overview-grid>.work-card,.coding-grid>.coding-mosaic{grid-column:span 5}
+ .overview-grid>.difficulty-card,.coding-grid>.coding-breakdown{grid-column:span 4}
+ .overview-grid>.phases-card{grid-column:span 5}
+ .overview-grid>.rating-card{grid-column:span 3}
+ .overview-grid>.review-card{grid-column:span 4}
+ .overview-grid>.orbit-card,.overview-grid>.work-card,.overview-grid>.difficulty-card,.coding-grid>.coding-target,.coding-grid>.coding-mosaic,.coding-grid>.coding-breakdown{padding:16px}
+ .overview-grid>.orbit-card .card-head,.overview-grid>.work-card .card-head,.overview-grid>.difficulty-card .card-head,.coding-grid>.coding-target .card-head,.coding-grid>.coding-mosaic .card-head,.coding-grid>.coding-breakdown .card-head{margin-bottom:12px;gap:6px}
+ .overview-grid>.work-card .card-title h2,.coding-grid>.coding-mosaic .card-title h2{font-size:15px}
+ .overview-grid>.work-card .little-pill,.coding-grid>.coding-mosaic .little-pill,.coding-grid>.coding-target .little-pill{padding:6px 7px;font-size:8px}
+ .overview-grid>.orbit-card .goal-orbit,.coding-grid>.coding-target .goal-orbit{width:104px!important;height:104px!important}
+ .overview-grid>.orbit-card .orbit-text strong,.coding-grid>.coding-target .orbit-text strong{font-size:22px}
+ .overview-grid>.orbit-card .orbit-text small,.coding-grid>.coding-target .orbit-text small{font-size:7px}
+ .coding-grid>.coding-target .goal-hero{gap:8px}
+ .coding-grid>.coding-breakdown .difficulty-large{margin-top:8px}
+}
+@media(min-width:781px) and (max-width:1149px){
+ .overview-grid>.orbit-card,.coding-grid>.coding-target{grid-column:span 5}
+ .overview-grid>.work-card,.coding-grid>.coding-mosaic{grid-column:span 7}
+ .overview-grid>.difficulty-card,.coding-grid>.coding-breakdown{grid-column:span 5}
+ .overview-grid>.phases-card{grid-column:span 7}
+}
+@media(max-width:780px){.engineering-body{grid-template-columns:minmax(0,1fr) minmax(76px,100px);gap:10px}.work-card .engineering-summary strong{font-size:23px}}
+@media(max-width:440px){.engineering-body{grid-template-columns:minmax(0,1fr)}.work-card .engineering-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-row:1}.engineering-calendar{max-width:100%}}
