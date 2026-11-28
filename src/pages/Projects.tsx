@@ -57,7 +57,7 @@ export function Projects({data,changes,update}:{data:DashboardData;changes:Local
   if(project.id===AWS_ID){void update({...changes,milestones:{...changes.milestones,[id]:!current},milestoneActivity:activity});return}
   void update({...changes,projects:(changes.projects||[]).map(p=>p.id===project.id?{...p,phases:p.phases.map(ph=>({...ph,milestones:ph.milestones.map(m=>m.id===id?{...m,done:!current}:m)}))}:p),milestoneActivity:activity});
  };
- const copyTemplate=async()=>{try{await navigator.clipboard.writeText(PROJECT_FORMAT_INSTRUCTIONS+'\n\n'+PROJECT_TEMPLATE);notifications.show({message:'AI instructions and template copied'})}catch{setError('Clipboard unavailable. Select and copy the template manually.')}};
+ const copyTemplate=async(withInstructions=true)=>{try{await navigator.clipboard.writeText(withInstructions?PROJECT_FORMAT_INSTRUCTIONS+'\n\n'+PROJECT_TEMPLATE:PROJECT_TEMPLATE);notifications.show({message:withInstructions?'AI instructions and template copied':'Markdown template copied'})}catch{setError('Clipboard unavailable. Select and copy the template manually.')}};
  return <div className="bento-grid projects-grid">
   <section className="bento-card span-12 project-toolbar"><div className="card-title"><span className="card-icon lavender-icon"><IconRosette size={22}/></span><h2>Projects</h2></div><div className="project-toolbar-controls"><Select aria-label="Select project" value={project.id} allowDeselect={false} onChange={id=>id&&selectProject(id)} data={projects.map(p=>({value:p.id,label:p.name}))}/><Button onClick={openAdd} leftSection={<IconPlus size={17}/>}>Add project</Button></div></section>
   <section className="bento-card span-12 mission-overview"><div className="mission-summary-text"><span className="overline">PROJECT {projects.indexOf(project)+1} / {projects.length}</span><h2>{project.name}</h2><p>{project.description}</p>{project.repository&&<a href={project.repository} target="_blank" rel="noreferrer" className="pill-link">View source repository <IconArrowUpRight size={17}/></a>}</div><div className="mission-score"><GoalOrbit value={done} target={total} size={150}/><div><strong>{done}<span> / {total}</span></strong><small>CHECKPOINTS CLEARED</small></div></div></section>
@@ -74,7 +74,7 @@ export function Projects({data,changes,update}:{data:DashboardData;changes:Local
    {error&&<p role="alert" className="error-msg">{error}</p>}
    {preview&&<div className="project-import-preview"><strong>{preview.name}</strong><p>{preview.description}</p><small>{preview.phases.length} phases · {totalMilestones(preview.phases)} milestones · {completed(preview.phases)} completed</small></div>}
    <Button disabled={!preview||busy||saving} loading={saving} onClick={()=>void addProject()}>Import project</Button>
-   <div className="project-template-header"><strong>AI roadmap format</strong><Button size="xs" variant="light" leftSection={<IconCopy size={15}/>} onClick={()=>void copyTemplate()}>Copy instructions + template</Button></div>
+   <div className="project-template-header"><strong>AI roadmap format</strong><Button size="xs" variant="light" leftSection={<IconCopy size={15}/>} onClick={()=>void copyTemplate()}>Copy AI prompt</Button><Button size="xs" variant="subtle" leftSection={<IconCopy size={15}/>} onClick={()=>void copyTemplate(false)}>Copy Markdown</Button></div>
    <p className="muted-note">{PROJECT_FORMAT_INSTRUCTIONS}</p><pre className="project-template">{PROJECT_TEMPLATE}</pre>
   </div></Modal>
  </div>;
