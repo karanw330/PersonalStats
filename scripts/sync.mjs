@@ -164,6 +164,22 @@ const combined={schema:1,updatedAt:now,sources,leetcode:l||previous?.leetcode||f
  phases,roadmapRevision:ROADMAP_REVISION,backlog:conf.backlog,goals:conf.goals,weekly:history};
 const snap={date,leetcode:combined.leetcode.solved,github:combined.github.contributions,codeforces:combined.codeforces.rating,milestones:combined.phases.flatMap(x=>x.milestones).filter(x=>x.done).length};
 if(!prevLast || prevLast.date!==date)combined.weekly.push(snap);else combined.weekly[combined.weekly.length-1]=snap;
+// Retain month-end observations before trimming daily snapshots. New observations
+// are recorded only when the corresponding source successfully refreshed.
+const monthlyArchive={...previous?.monthlyArchive};
+for(const sample of [...arr(previous?.weekly),{...snap,leetcode:l?.solved??null,codeforces:c?.rating??null}]){
+ const month=sample.date.slice(0,7),entry={...monthlyArchive[month]};
+ for(const key of ['leetcode','codeforces']){
+  const value=sample[key];
+  if(typeof value==='number'&&Number.isFinite(value)&&(!entry[key]||entry[key].date<sample.date))entry[key]={date:sample.date,value};
+ }
+ monthlyArchive[month]=entry;
+}
+for(const key of ['leetcode','codeforces']){
+ const value=key==='leetcode'?l?.solved:c?.rating;
+ if(typeof value==='number'&&Number.isFinite(value))monthlyArchive[date.slice(0,7)]={...monthlyArchive[date.slice(0,7)],[key]:{date,value}};
+}
+combined.monthlyArchive=monthlyArchive;
 await mkdir(new URL('../public/data/',import.meta.url),{recursive:true});
 await writeFile(new URL('../public/data/dashboard.enc.json',import.meta.url),JSON.stringify(seal(combined,p)));
 await writeFile(previousPath,JSON.stringify(seal(combined,p)));
