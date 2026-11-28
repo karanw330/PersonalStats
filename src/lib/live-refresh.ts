@@ -64,7 +64,7 @@ async function refreshLeetCode(old: LC): Promise<LC> {
  const calendar = calendarFrom(cal.submissionCalendar ?? cal.calendar ?? cal);
  const recent = recentResult.status === 'fulfilled' ? acceptedSubmissions(recentResult.value) : [];
  return { ...old, solved, totalQuestions: numeric(s.totalQuestions) ?? old.totalQuestions,
-  difficulty, calendar: Object.keys(calendar).length ? calendar : old.calendar,
+  difficulty, calendar: { ...old.calendar, ...calendar },
   recent: recent.length ? recent : old.recent };
 }
 async function refreshCodeforces(old: CF): Promise<CF> {
@@ -91,6 +91,13 @@ async function refreshCodeforces(old: CF): Promise<CF> {
   if (result.result.length < 1000) break;
   if (page === 99) throw new Error('Codeforces submission history exceeded safety limit');
  }
+ const calendar:Record<string,number>={};
+ for(const submission of submissions){
+  const timestamp=Number(submission.creationTimeSeconds);
+  if(!Number.isFinite(timestamp)||timestamp<=0)continue;
+  const day=new Date(timestamp*1000).toISOString().slice(0,10);
+  calendar[day]=(calendar[day]||0)+1;
+ }
  const keys = new Set<string>();
  const difficulty: Record<string, number> = {};
  for (const submission of submissions) {
@@ -105,7 +112,7 @@ async function refreshCodeforces(old: CF): Promise<CF> {
   if (rating !== null) difficulty[String(rating)] = (difficulty[String(rating)] || 0) + 1;
  }
  return { ...old, rating: numeric(profile.rating), maxRating: numeric(profile.maxRating),
-  rank: profile.rank || null, contests, solved: keys.size, difficulty };
+  rank: profile.rank || null, contests, solved: keys.size, difficulty, calendar };
 }
 async function refreshGitHub(old: Github): Promise<Github> {
  const user = encodeURIComponent(old.username);
@@ -125,7 +132,7 @@ async function refreshGitHub(old: Github): Promise<Github> {
  // Annual contributions need authenticated GitHub GraphQL, so preserve their
  // last encrypted scheduled snapshot instead of inventing a public count.
  return { ...old, publicRepos: numeric(p.public_repos), followers: numeric(p.followers),
-  activity: Object.keys(activity).length ? activity : old.activity,
+  activity: { ...old.activity, ...activity },
   prs: asArray(prs.items).map(pr => ({
    title: String(pr.title || ''), url: String(pr.html_url || ''),
    repo: String(pr.repository_url || '').split('/').slice(-2).join('/'),
