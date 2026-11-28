@@ -124,8 +124,15 @@ async function cf() {
    {pause:()=>new Promise(resolve=>setTimeout(resolve,400))}
  );
  const {solved,difficulty}=summarizeCodeforcesSolves(submissions);
+ const calendar={};
+ for(const submission of submissions){
+   const timestamp=Number(submission.creationTimeSeconds);
+   if(!Number.isFinite(timestamp)||timestamp<=0)continue;
+   const day=new Date(timestamp*1000).toISOString().slice(0,10);
+   calendar[day]=(calendar[day]||0)+1;
+ }
  console.log(`[codeforces] Fetched ${submissions.length} submissions in ${pages} page(s); distinct accepted problems: ${solved}`);
- return {handle:cfhandle,rating:number(profile.rating),maxRating:number(profile.maxRating),rank:profile.rank||null,contests,solved,difficulty};
+ return {handle:cfhandle,rating:number(profile.rating),maxRating:number(profile.maxRating),rank:profile.rank||null,contests,solved,difficulty,calendar};
 }
 
 // Failures do not fabricate stats: preserve the previous successful snapshot where possible.
@@ -134,6 +141,9 @@ let previous=null;try{previous=unseal(JSON.parse(await readFile(previousPath,'ut
 const [l,g,c]=await Promise.all([individually('leetcode',lc),individually('github',gh),individually('codeforces',cf)]);
 const fallback = {leetcode:{username:lcuser,solved:null,totalQuestions:null,difficulty:{easy:0,medium:0,hard:0},calendar:{},topics:[],recent:[],contestRating:null},
  github:{username,publicRepos:null,followers:null,contributions:null,activity:{},prs:[],recent:[]},codeforces:{handle:cfhandle,rating:null,maxRating:null,rank:null,contests:[],solved:null,difficulty:{}}};
+// Preserve known dates when an upstream response has only partial calendar history.
+if(l&&previous?.leetcode)l.calendar={...previous.leetcode.calendar,...l.calendar};
+if(g&&previous?.github)g.activity={...previous.github.activity,...g.activity};
 const history=arr(previous?.weekly).slice(-51);
 const date=now.slice(0,10), prevLast=history.at(-1);
 const combined={schema:1,updatedAt:now,sources,leetcode:l||previous?.leetcode||fallback.leetcode,github:g||previous?.github||fallback.github,codeforces:c||previous?.codeforces||fallback.codeforces,
