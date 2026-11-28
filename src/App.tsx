@@ -21,6 +21,8 @@ const NAV: {id:NavPage;label:string;Icon:typeof IconBolt}[]=[
 {id:'review',label:'Reports',Icon:IconChartBar}
 ];
 const IDLE_MS=15*60_000;
+// Roadmap text is displayed as plain text, including older encrypted snapshots.
+const plainRoadmapText=(value:string)=>value.replace(/\*\*([^*\n]+)\*\*/g,'$1').replace(/__([^_\n]+)__/g,'$1').replace(/`([^`\n]+)`/g,'$1').replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,;:!?)]|$)/g,'$1$2');
 const resolveHash=():NavPage=>{const h=location.hash.replace('#','');return NAV.find(n=>n.id===h)?.id||'overview'};
 export default function App(){
  const {colorScheme,setColorScheme}=useMantineColorScheme();
@@ -64,7 +66,7 @@ export default function App(){
    message:(result.refreshed.length?'Updated: '+result.refreshed.join(', ')+'. ':'')+(result.snapshotChanged?'New deployed snapshot loaded. ':'')+(failures.length?'Failed: '+failures.join('; '):'All public sources fetched.')});
  }catch(ex){notifications.show({color:'red',title:'Refresh failed',message:ex instanceof Error?ex.message:'Unknown error'});}finally{setRefreshing(false)}};
  const updateChanges=async(next:LocalChanges)=>{setChanges(next);try{await saveLocalChanges(next,password)}catch{notifications.show({color:'red',message:'Could not save changes locally'})}};
- const view=useMemo(()=>{if(!data)return null;const local=changes||{milestones:{},backlog:data.backlog,goals:data.goals};return {...data,backlog:local.backlog,goals:local.goals,phases:(data.roadmapRevision ? data.phases : (local.phases||data.phases)).map(p=>({...p,milestones:p.milestones.map(m=>({...m,done:local.milestones[m.id]??m.done}))}))}},[data,changes]);
+ const view=useMemo(()=>{if(!data)return null;const local=changes||{milestones:{},backlog:data.backlog,goals:data.goals};return {...data,backlog:local.backlog,goals:local.goals,phases:(data.roadmapRevision ? data.phases : (local.phases||data.phases)).map(p=>({...p,title:plainRoadmapText(p.title),subtitle:plainRoadmapText(p.subtitle),exitCriteria:plainRoadmapText(p.exitCriteria),milestones:p.milestones.map(m=>({...m,title:plainRoadmapText(m.title),description:plainRoadmapText(m.description),done:local.milestones[m.id]??m.done}))}))}},[data,changes]);
  const configButton=()=>setSettings(true);
  if(!view)return <div className="auth-stage">
   <div className="auth-light auth-light-1"/><div className="auth-light auth-light-2"/>
