@@ -1,6 +1,6 @@
 import { sealObject, unsealObject, type Sealed } from './crypto';
 import type { DashboardData, Phase, ImportedProject } from '../types';
-export type LocalChanges={ milestones:Record<string,boolean>; backlog:DashboardData['backlog']; goals:DashboardData['goals']; phases?:Phase[]; roadmapRevision?:string; milestoneActivity?:Record<string,string[]>; projects?:ImportedProject[] };
+export type LocalChanges={ milestones:Record<string,boolean>; backlog:DashboardData['backlog']; goals:DashboardData['goals']; phases?:Phase[]; roadmapRevision?:string; milestoneActivity?:Record<string,string[]>; projects?:ImportedProject[]; reflections?:Record<string,import('./monthly-report').Reflection> };
 const KEY='devpulse-changes-v1';
 export async function loadLocalChanges(password:string):Promise<LocalChanges|null>{
   const val=localStorage.getItem(KEY);if(!val)return null;
