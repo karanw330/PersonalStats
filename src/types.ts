@@ -1,5 +1,6 @@
 export type Milestone = { id: string; title: string; description: string; done: boolean };
 export type Phase = { id: number; title: string; subtitle: string; exitCriteria: string; milestones: Milestone[] };
+export type ImportedProject = { id:string; name:string; description:string; repository?:string; phases:Phase[] };
 export type SolveDifficulty = { easy: number; medium: number; hard: number };
 export type LC = {
   username: string; solved: number | null; totalQuestions: number | null; difficulty: SolveDifficulty;
