@@ -16,7 +16,7 @@ export type Github = {
 export type CF = {
   handle: string; rating: number | null; maxRating: number | null; rank: string | null;
   contests: { date: number; rating: number; name: string }[];
-  solved: number | null; difficulty: Record<string, number>; calendar?: Record<string, number>;
+  solved: number | null; difficulty: Record<string, number>; calendar?: Record<string, number>; solvedCalendar?: Record<string, number>;
 };
 export type Snapshot = { date: string; leetcode: number | null; github: number | null; codeforces: number | null; milestones: number };
 export type DashboardData = {
