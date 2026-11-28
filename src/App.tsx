@@ -89,7 +89,7 @@ export default function App(){
   <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0,y:-6}} transition={{duration:reduceMotion?0:.26,ease:'easeOut'}}>
    {page==='overview'&&<Overview data={view} navigate={navigate} milestoneActivity={changes?.milestoneActivity} changes={changes!} update={updateChanges}/>}
    {page==='projects'&&<Projects data={view} changes={changes!} update={updateChanges}/>}
-   {page==='review'&&<Review data={view}/>}
+   {page==='review'&&<Review data={view} changes={changes!} update={updateChanges}/>}
   </motion.div></AnimatePresence></main>
   <footer className="site-footer"><span><span className="footer-dot">✳</span> Made to track the work, not the noise.</span><span>DEV PULSE <span className="footer-sep">/</span> 2026</span></footer>
  </div>
