@@ -295,3 +295,7 @@
 .project-template-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .project-template{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--secondary);color:var(--text);font-size:12px;line-height:1.6;padding:14px;border-radius:12px;max-height:270px;overflow:auto;user-select:text;margin:0}
 @media(max-width:480px){.project-toolbar-controls{width:100%}.project-toolbar-controls>*:first-child{flex:1;min-width:0}}
+
+/* Full-viewport workspace: retain internal card gutters, not an outer frame. */
+.app-stage{display:block;width:100%;min-height:100dvh;padding:0}
+.app-shell{width:100%;max-width:none;min-height:100dvh;border-radius:0;box-shadow:none}
