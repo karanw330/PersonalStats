@@ -11,7 +11,13 @@ export function Projects({data,changes,update}:{data:DashboardData;changes:Local
  const phases=data.phases;const firstPending=phases.find(p=>p.milestones.some(x=>!x.done))?.id||1;
  const [expanded,setExpanded]=useState(firstPending);
  const done=completed(phases),total=totalMilestones(phases);
- const toggle=(id:string,current:boolean)=>void update({...changes,milestones:{...changes.milestones,[id]:!current}});
+ const toggle=(id:string,current:boolean)=>{
+  const now=new Date();
+  const day=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const ids=new Set(changes.milestoneActivity?.[day]||[]);
+  if(current)ids.delete(id);else ids.add(id);
+  void update({...changes,milestones:{...changes.milestones,[id]:!current},milestoneActivity:{...changes.milestoneActivity,[day]:[...ids]}});
+ };
  return <div className="bento-grid projects-grid">
   <section className="bento-card span-12 mission-overview"><div className="mission-summary-text"><span className="overline">FEATURE PROJECT / 001</span><h2>AWS-style<br/>Billing Pipeline<span className="title-asterisk">✳</span></h2><p>From raw usage events to a durable, reconciled, observable billing pipeline. Each milestone is an actual engineering deliverable.</p><a href="https://github.com/karanw330/AWS-Billing" target="_blank" rel="noreferrer" className="pill-link">View source repository <IconArrowUpRight size={17}/></a></div><div className="mission-score"><GoalOrbit value={done} target={total} size={186}/><div><strong>{done}<span> / {total}</span></strong><small>CHECKPOINTS CLEARED</small></div></div></section>
   <section className="bento-card span-12"><div className="card-head"><div className="card-title"><span className="card-icon lavender-icon"><IconRosette size={22}/></span><h2>Milestone board</h2></div><span className="little-pill">{phases.filter(p=>p.id>0).length} PHASES + FOUNDATIONS</span></div>
