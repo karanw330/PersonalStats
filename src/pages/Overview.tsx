@@ -9,16 +9,30 @@ export function Overview({data,navigate,milestoneActivity={}}:{data:DashboardDat
  const dates=boxes.filter(d=>d<=today);
  const details:Record<string,string[]>={};
  const calendar:Record<string,number>={};
- const lcDays=new Set(lc.recent.map(x=>x.date.slice(0,10)));
- const ghDays=new Set([...gh.recent.map(x=>x.date.slice(0,10)),...gh.prs.map(x=>x.mergedAt.slice(0,10))]);
+ const lcAccepted=new Map<string,Set<string>>();
+ for(const entry of lc.recent){
+  if(entry.status!=='Accepted'||!entry.date||!entry.title)continue;
+  const day=entry.date.slice(0,10),titles=lcAccepted.get(day)||new Set<string>();
+  titles.add(entry.title);lcAccepted.set(day,titles);
+ }
+ const ghRepos=new Map<string,Set<string>>();
+ for(const event of [...gh.recent.map(x=>({date:x.date,repo:x.repo})),...gh.prs.map(x=>({date:x.mergedAt,repo:x.repo}))]){
+  if(!event.date)continue;
+  const day=event.date.slice(0,10),repos=ghRepos.get(day)||new Set<string>();
+  if(event.repo)repos.add(event.repo);ghRepos.set(day,repos);
+ }
  const cfDays=new Set(cf.contests.filter(x=>Number.isFinite(x.date)&&x.date>0).map(x=>new Date(x.date*1000).toISOString().slice(0,10)));
+ const quantity=(n:number,word:string)=>`${n} ${word}${n===1?'':'s'}`;
  for(const day of dates){
   const activity:string[]=[];
-  if((lc.calendar[day]||0)>0||lcDays.has(day))activity.push('LeetCode');
-  if((gh.activity[day]||0)>0||ghDays.has(day))activity.push('GitHub');
-  if((cf.calendar?.[day]||0)>0||cfDays.has(day))activity.push('Codeforces');
-  const count=milestoneActivity[day]?.length||0;
-  if(count)activity.push(`${count} project milestone${count===1?'':'s'}`);
+  const lcCount=lc.calendar[day]||0,accepted=lcAccepted.get(day)?.size||0;
+  if(lcCount||accepted)activity.push('LeetCode: '+[accepted?'at least '+quantity(accepted,'accepted problem'):'',lcCount?quantity(lcCount,'submission'):''].filter(Boolean).join(' · '));
+  const ghCount=gh.activity[day]||0,repos=[...(ghRepos.get(day)||[])];
+  if(ghCount||ghRepos.has(day))activity.push('GitHub: '+[ghCount?quantity(ghCount,'recorded contribution/activity'):'Activity recorded',repos.length?repos.join(', '):''].filter(Boolean).join(' · '));
+  const cfCount=cf.calendar?.[day]||0,cfSolved=cf.solvedCalendar?.[day]||0;
+  if(cfCount||cfSolved||cfDays.has(day))activity.push('Codeforces: '+[cf.solvedCalendar!==undefined&&(cfCount||cfSolved)?quantity(cfSolved,'accepted problem'):'',cfCount?quantity(cfCount,'submission'):'',cfDays.has(day)?'Rated contest recorded':''].filter(Boolean).join(' · '));
+  const ids=milestoneActivity[day]||[];
+  if(ids.length)activity.push('Milestones: '+ids.join(', '));
   details[day]=activity;calendar[day]=activity.length;
  }
  const activeDays=dates.filter(day=>calendar[day]>0).length;
