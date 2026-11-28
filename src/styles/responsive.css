@@ -213,3 +213,14 @@
   .nav-pill, .circle-more, .phase-heading, .bubble-arrow { touch-action: manipulation; }
   .phase-dot > span { min-width: 42px; min-height: 42px; }
 }
+
+/* Compact app shell: no oversized page introductions. */
+@media(max-width:650px){
+ .topbar{flex-wrap:wrap}
+ .header-snapshot{margin-right:2px;gap:4px;white-space:normal}
+ .header-snapshot .snapshot-copy{display:flex;flex-direction:column;font-size:10px;line-height:1.25}
+ .main-content{padding-top:18px}
+}
+@media(max-width:380px){
+ .header-snapshot .snapshot-copy{font-size:9px}
+}
