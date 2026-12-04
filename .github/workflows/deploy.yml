@@ -39,6 +39,7 @@ jobs:
           GITHUB_USERNAME: karanw330
           LEETCODE_USERNAME: karanw330
           CODEFORCES_HANDLE: karanw330
+          CODECHEF_HANDLE: karanw330
         run: npm run sync
       - name: Save encrypted history
         uses: actions/cache/save@v4

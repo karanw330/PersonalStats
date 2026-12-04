@@ -10,6 +10,7 @@ const phases = await readRoadmap();
 const username = process.env.GITHUB_USERNAME || 'karanw330';
 const lcuser = process.env.LEETCODE_USERNAME || 'karanw330';
 const cfhandle = process.env.CODEFORCES_HANDLE || 'karanw330';
+const cchandle = process.env.CODECHEF_HANDLE || 'karanw330';
 const githubToken = process.env.GH_API_TOKEN || process.env.GITHUB_TOKEN || '';
 const now = new Date().toISOString();
 const stamp = () => new Date().toISOString();
@@ -149,10 +150,45 @@ async function cf() {
  return {handle:cfhandle,rating:number(profile.rating),maxRating:number(profile.maxRating),rank:profile.rank||null,contests,solved,difficulty,calendar,solvedCalendar};
 }
 
+async function cc() {
+ const base = `https://codechef-stats.tashif.codes/${encodeURIComponent(cchandle)}`;
+ const [contestsResponse, heatmapResponse] = await Promise.all([
+  get(`${base}/contests`), get(`${base}/heatmap?view=all`)
+ ]);
+ const ratings = contestsResponse.data;
+ const days = heatmapResponse.data?.dailyContributions;
+ if (contestsResponse.status !== 'success' || heatmapResponse.status !== 'success' ||
+     !Array.isArray(ratings?.history) || !Array.isArray(days)) {
+  throw new Error('CodeChef rating history or heatmap unavailable');
+ }
+ const contests = ratings.history.map(entry => {
+  const date = number(entry.timestamp), rating = number(entry.rating);
+  if (!Number.isInteger(date) || date <= 0 || date > 8640000000000 || rating === null) {
+   throw new Error('Invalid CodeChef contest data');
+  }
+  return { date, rating, name: str(entry.name) };
+ }).sort((a,b) => a.date-b.date);
+ const calendar = {};
+ for (const entry of days) {
+  const count = number(entry.count);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date) || !Number.isInteger(count) || count < 0) {
+   throw new Error('Invalid CodeChef submission data');
+  }
+  calendar[entry.date] = count;
+ }
+ return { handle: cchandle, rating: number(ratings.rating), maxRating: number(ratings.maxRating),
+  stars: str(ratings.rank) || null, contests, calendar };
+}
+
 // Failures do not fabricate stats: preserve the previous successful snapshot where possible.
 const previousPath=new URL('../private/last-good.enc.json',import.meta.url);
 let previous=null;try{previous=unseal(JSON.parse(await readFile(previousPath,'utf8')),p)}catch{}
-const [l,g,c]=await Promise.all([individually('leetcode',lc),individually('github',gh),individually('codeforces',cf)]);
+const [l,g,c,chef]=await Promise.all([
+ individually('leetcode',lc),individually('github',gh),individually('codeforces',cf),individually('codechef',cc)
+]);
+const previousChef=previous?.codechef?.handle===cchandle?previous.codechef:undefined;
+if(chef&&previousChef)chef.calendar={...previousChef.calendar,...chef.calendar};
+if(!chef&&previousChef)sources.codechef.updatedAt=previous.sources?.codechef?.updatedAt??null;
 const fallback = {leetcode:{username:lcuser,solved:null,totalQuestions:null,difficulty:{easy:0,medium:0,hard:0},calendar:{},topics:[],recent:[],contestRating:null},
  github:{username,publicRepos:null,followers:null,contributions:null,activity:{},prs:[],recent:[]},codeforces:{handle:cfhandle,rating:null,maxRating:null,rank:null,contests:[],solved:null,difficulty:{}}};
 // Preserve known dates when an upstream response has only partial calendar history.
@@ -161,7 +197,7 @@ if(g&&previous?.github)g.activity={...previous.github.activity,...g.activity};
 const history=arr(previous?.weekly).slice(-51);
 const date=now.slice(0,10), prevLast=history.at(-1);
 const combined={schema:1,updatedAt:now,sources,leetcode:l||previous?.leetcode||fallback.leetcode,github:g||previous?.github||fallback.github,codeforces:c||previous?.codeforces||fallback.codeforces,
- phases,roadmapRevision:ROADMAP_REVISION,backlog:conf.backlog,goals:conf.goals,weekly:history};
+ codechef:chef||previousChef,phases,roadmapRevision:ROADMAP_REVISION,backlog:conf.backlog,goals:conf.goals,weekly:history};
 const snap={date,leetcode:combined.leetcode.solved,github:combined.github.contributions,codeforces:combined.codeforces.rating,milestones:combined.phases.flatMap(x=>x.milestones).filter(x=>x.done).length};
 if(!prevLast || prevLast.date!==date)combined.weekly.push(snap);else combined.weekly[combined.weekly.length-1]=snap;
 // Retain month-end observations before trimming daily snapshots. New observations

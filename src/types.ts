@@ -19,10 +19,14 @@ export type CF = {
   contests: { date: number; rating: number; name: string }[];
   solved: number | null; difficulty: Record<string, number>; calendar?: Record<string, number>; solvedCalendar?: Record<string, number>;
 };
+export type CodeChef = {
+  handle: string; rating: number | null; maxRating: number | null; stars: string | null;
+  contests: CF['contests']; calendar: Record<string, number>;
+};
 export type Snapshot = { date: string; leetcode: number | null; github: number | null; codeforces: number | null; milestones: number };
 export type DashboardData = {
   schema: 1; monthlyArchive?: import('./lib/monthly-report').MonthArchive; roadmapRevision?: string; updatedAt: string; sources: Record<string, { updatedAt: string | null; error: string | null }>;
-  leetcode: LC; github: Github; codeforces: CF; phases: Phase[]; weekly: Snapshot[];
+  leetcode: LC; github: Github; codeforces: CF; codechef?: CodeChef; phases: Phase[]; weekly: Snapshot[];
   backlog: { title: string; topic: string; priority: string }[];
   goals: { leetcodeTarget: number; targetDate: string };
 };
