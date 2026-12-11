@@ -1,5 +1,6 @@
+import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActionIcon, Button, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
+import { Popover, ActionIcon, Button, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconBolt, IconChartDots3, IconLayoutDashboard, IconLock, IconLockOpen, IconMoon, IconRefresh, IconSettings, IconSun, IconTimeline, IconChartBar, IconDownload, IconUpload, IconShieldLock, IconX } from '@tabler/icons-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -41,7 +42,28 @@ export default function App(){
   });
  }, []);
 
- const navigate=(v:NavPage)=>{setPage(v);location.hash=v};
+ const [success,setSuccess]=useState(false);
+ const [direction,setDirection]=useState(1);
+ useEffect(()=>{
+  if(!success)return;
+  const timer=setTimeout(()=>setSuccess(false),1700);
+  return ()=>clearTimeout(timer);
+ },[success]);
+ const navigate=(v:NavPage)=>{
+  setDirection(NAV.findIndex(n=>n.id===v)>NAV.findIndex(n=>n.id===page)?1:-1);
+  setPage(v);location.hash=v;
+ };
+ const theme=(e:React.MouseEvent<HTMLButtonElement>)=>{
+  const change=()=>setColorScheme(colorScheme==='dark'?'light':'dark');
+  if(reduceMotion||!document.startViewTransition)return change();
+  const box=e.currentTarget.getBoundingClientRect();
+  const x=box.left+box.width/2,y=box.top+box.height/2;
+  const transition=document.startViewTransition(()=>flushSync(change));
+  transition.ready.then(()=>{
+   document.documentElement.animate({clipPath:[0,Math.hypot(innerWidth,innerHeight)].map(r=>'circle('+r+'px at '+x+'px '+y+'px)')},
+    {duration:440,easing:'ease-out',pseudoElement:'::view-transition-new(root)'});
+  }).catch(()=>{});
+ };
  const lock=()=>{setData(null);setChanges(null);setPassword('');setEntered('');setPage('overview');setSettings(false);location.hash='';};
  useEffect(()=>{const h=()=>setPage(resolveHash());window.addEventListener('hashchange',h);return()=>window.removeEventListener('hashchange',h)},[]);
  useEffect(()=>{if(!data)return;const activity=()=>lastActivity.current=Date.now();for(const ev of ['pointerdown','keydown','touchstart','scroll'])window.addEventListener(ev,activity,{passive:true});const interval=setInterval(()=>{if(Date.now()-lastActivity.current>IDLE_MS)lock()},15_000);const visibility=()=>{if(document.visibilityState==='visible'&&Date.now()-lastActivity.current>IDLE_MS)lock()};document.addEventListener('visibilitychange',visibility);return()=>{clearInterval(interval);document.removeEventListener('visibilitychange',visibility);for(const ev of ['pointerdown','keydown','touchstart','scroll'])window.removeEventListener(ev,activity)}},[data]);
@@ -55,9 +77,10 @@ export default function App(){
   setChanges(migrated||{milestones:{},backlog:result.backlog,goals:result.goals,roadmapRevision:result.roadmapRevision});
   if(migrated&&migrated!==local)await saveLocalChanges(migrated,entered);setEntered('');lastActivity.current=Date.now();
  }catch(ex){setError(ex instanceof Error?ex.message:'Unable to unlock dashboard.');}finally{setLoading(false)}}
- const refresh=async()=>{if(!data||refreshing)return;setRefreshing(true);try{
+ const refresh=async()=>{if(!data||refreshing)return;setSuccess(false);setRefreshing(true);try{
   const result=await refreshPublicData(data,password);setData(result.data);
   const failures=Object.entries(result.errors).map(([key,message])=>key+': '+message);
+  setSuccess(!!result.refreshed.length&&!failures.length);
   notifications.show({color:result.refreshed.length?(failures.length?'yellow':'green'):'red',
    title:result.refreshed.length?'Refresh complete':'Live refresh unavailable',
    message:(result.refreshed.length?'Updated: '+result.refreshed.join(', ')+'. ':'')+(result.snapshotChanged?'New deployed snapshot loaded. ':'')+(failures.length?'Failed: '+failures.join('; '):'All public sources fetched.')});
@@ -76,17 +99,25 @@ export default function App(){
   </form><div className="auth-foot"><IconShieldLock size={16}/> Encrypted data · Decrypted only in your browser</div></div>
   <div className="auth-caption">DEVPULSE <span>✳</span> ENGINEERING, IN MOTION</div>
  </div>;
- return <div className="app-stage"><div className="app-shell">
+ return <div className="app-stage" aria-busy={refreshing} onPointerMove={e=>{
+  if(reduceMotion||e.pointerType!=='mouse')return;
+  const card=(e.target as Element).closest<HTMLElement>('.summary-tile,.bento-card');
+  if(!card)return;
+  const rect=card.getBoundingClientRect();
+  card.style.setProperty('--pointer', (e.clientX-rect.left)+'px '+(e.clientY-rect.top)+'px');
+ }}>{refreshing&&<div className="refresh-line"/>}<div className="app-shell">
   <header className="topbar"><div className="brand" onClick={()=>navigate('overview')} role="button" tabIndex={0} onKeyDown={e=>e.key==='Enter'&&navigate('overview')}><span className="brand-mark"><IconBolt size={23}/></span><span className="brand-name">devpulse<span>.</span></span></div>
    <nav className="nav-pills" aria-label="Main navigation">{NAV.map(({id,label,Icon})=><button type="button" key={id} className={`nav-pill ${page===id?'active':''}`} onClick={()=>navigate(id)} aria-current={page===id?'page':undefined}>{page===id&&<motion.span layoutId="active-nav-pill" className="nav-pill-background" transition={reduceMotion?{duration:0}:{type:'spring',stiffness:420,damping:37}}/>}<Icon size={17} stroke={1.75}/><span>{label}</span></button>)}</nav>
-   <div className="top-actions"><span className="last-sync header-snapshot" title="Date of the latest dashboard snapshot"><span className="status-dot" aria-hidden="true"/><span className="snapshot-copy"><span>Snapshot </span><time dateTime={view.updatedAt}>{prettyDate(view.updatedAt)}</time></span></span>
-    <Tooltip label="Refresh all public data"><ActionIcon variant="subtle" size={39} radius="xl" color="dark" onClick={()=>void refresh()} loading={refreshing} aria-label="Refresh dashboard data"><IconRefresh size={19}/></ActionIcon></Tooltip>
-    <button className="theme-toggle" onClick={()=>setColorScheme(colorScheme==='dark'?'light':'dark')} title="Toggle theme">{colorScheme==='dark'?<IconSun size={20}/>:<IconMoon size={20}/>}</button>
-    <Menu shadow="md" position="bottom-end"><Menu.Target><button className="avatar-menu" title="Workspace options">K</button></Menu.Target><Menu.Dropdown><Menu.Item leftSection={<IconSettings size={16}/>} onClick={configButton}>Settings & backup</Menu.Item><Menu.Item leftSection={<IconLock size={16}/>} color="red" onClick={lock}>Lock workspace</Menu.Item></Menu.Dropdown></Menu>
+   <div className="top-actions"><Popover position="bottom-end" withArrow shadow="md"><Popover.Target><button aria-label="Source sync status" className="last-sync header-snapshot"><span className="status-dot" aria-hidden="true"/><span className="snapshot-copy"><span>Snapshot </span><time dateTime={view.updatedAt}>{prettyDate(view.updatedAt)}</time></span></button></Popover.Target><Popover.Dropdown>
+   <strong>Source sync</strong>{Object.entries(view.sources).map(([name,source])=><div className="sync-row" key={name}><b>{name}</b><span>{source.error?'Failed · ':''}{source.updatedAt?prettyDate(source.updatedAt):'No snapshot'}</span></div>)}
+   </Popover.Dropdown></Popover>
+    <Tooltip label="Refresh all public data"><ActionIcon variant="subtle" size={39} radius="xl" color="dark" onClick={()=>void refresh()} disabled={refreshing} aria-label="Refresh dashboard data">{success?'✓':<IconRefresh className={refreshing?'spinning':''} size={19}/>}</ActionIcon></Tooltip>
+    <button className="theme-toggle" onClick={theme} title="Toggle theme">{colorScheme==='dark'?<IconSun size={20}/>:<IconMoon size={20}/>}</button>
+    <Menu transitionProps={{transition:"scale-y",duration:reduceMotion?0:170}} shadow="md" position="bottom-end"><Menu.Target><button className="avatar-menu" title="Workspace options">K</button></Menu.Target><Menu.Dropdown><Menu.Item leftSection={<IconSettings size={16}/>} onClick={configButton}>Settings & backup</Menu.Item><Menu.Item leftSection={<IconLock size={16}/>} color="red" onClick={lock}>Lock workspace</Menu.Item></Menu.Dropdown></Menu>
    </div>
   </header>
   <main className="main-content" aria-label={NAV.find(n=>n.id===page)?.label}>
-  <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0,y:-6}} transition={{duration:reduceMotion?0:.26,ease:'easeOut'}}>
+  <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,x:direction*18}} animate={{opacity:1,y:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0}} transition={{duration:reduceMotion?0:.15,ease:'easeOut'}}>
    {page==='overview'&&<Overview data={view} navigate={navigate} milestoneActivity={changes?.milestoneActivity} changes={changes!} update={updateChanges}/>}
    {page==='projects'&&<Projects data={view} changes={changes!} update={updateChanges}/>}
    {page==='review'&&<Review data={view} changes={changes!} update={updateChanges}/>}

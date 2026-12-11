@@ -47,7 +47,14 @@ export function Projects({data,changes,update}:{data:DashboardData;changes:Local
   const next={...preview,id:crypto.randomUUID()};
   setSaving(true);try{await update({...changes,projects:[...(changes.projects||[]),next]});setSelected(next.id);setExpanded(next.phases.find(p=>p.milestones.some(m=>!m.done))?.id??null);closeAdd()}finally{setSaving(false)}
  };
+ const [burst,setBurst]=useState<number>();
  const toggle=(id:string,current:boolean)=>{
+  const index=phases.findIndex(p=>p.milestones.some(m=>m.id===id));
+  if(!current && index>=0 && phases[index].milestones.every(m=>m.done||m.id===id)){
+   setBurst(Date.now());
+   const next=phases.slice(index+1).find(p=>p.milestones.some(m=>!m.done));
+   if(next)setExpanded(next.id);
+  }
   const now=new Date();
   const day=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const activityId=project.id===AWS_ID?id:project.name+' / '+id;
@@ -60,8 +67,9 @@ export function Projects({data,changes,update}:{data:DashboardData;changes:Local
  const copyTemplate=async(withInstructions=true)=>{try{await navigator.clipboard.writeText(withInstructions?PROJECT_FORMAT_INSTRUCTIONS+'\n\n'+PROJECT_TEMPLATE:PROJECT_TEMPLATE);notifications.show({message:withInstructions?'AI instructions and template copied':'Markdown template copied'})}catch{setError('Clipboard unavailable. Select and copy the template manually.')}};
  return <div className="bento-grid projects-grid">
   <section className="bento-card span-12 project-toolbar"><div className="card-title"><span className="card-icon lavender-icon"><IconRosette size={22}/></span><h2>Projects</h2></div><div className="project-toolbar-controls"><Select aria-label="Select project" value={project.id} allowDeselect={false} onChange={id=>id&&selectProject(id)} data={projects.map(p=>({value:p.id,label:p.name}))}/><Button onClick={openAdd} leftSection={<IconPlus size={17}/>}>Add project</Button></div></section>
-  <section className="bento-card span-12 mission-overview"><div className="mission-summary-text"><span className="overline">PROJECT {projects.indexOf(project)+1} / {projects.length}</span><h2>{project.name}</h2><p>{project.description}</p>{project.repository&&<a href={project.repository} target="_blank" rel="noreferrer" className="pill-link">View source repository <IconArrowUpRight size={17}/></a>}</div><div className="mission-score"><GoalOrbit value={done} target={total} size={150}/><div><strong>{done}<span> / {total}</span></strong><small>CHECKPOINTS CLEARED</small></div></div></section>
+  <section className="bento-card span-12 mission-overview"><div className="mission-summary-text"><span className="overline">PROJECT {projects.indexOf(project)+1} / {projects.length}</span><h2>{project.name}</h2><p>{project.description}</p>{project.repository&&<a href={project.repository} target="_blank" rel="noreferrer" className="pill-link">View source repository <IconArrowUpRight size={17}/></a>}</div><div className="mission-score"><GoalOrbit value={done} target={total} size={150}/><div><strong>{done}<span> / {total}</span></strong><small><span className="remaining" key={total-done}>{total-done}</span> REMAINING</small></div></div></section>
   <section className="bento-card span-12"><div className="card-head"><div className="card-title"><span className="card-icon lavender-icon"><IconRosette size={22}/></span><h2>Milestone board</h2></div><span className="little-pill">{phases.filter(p=>p.id>0).length} PHASES{phases.some(p=>p.id===0)?' + FOUNDATIONS':''}</span></div>
+  {burst&&<div key={burst} className="burst" aria-hidden="true" onAnimationEnd={()=>setBurst(undefined)}>{Array.from({length:18},(_,i)=><i key={i} style={{rotate:i*20+'deg',background:['var(--mint)','var(--lavender)','var(--yellow)'][i%3]}}/>)}</div>}
   <div className="phase-board">{phases.map((phase,i)=>{const n=phase.milestones.filter(m=>m.done).length,all=phase.milestones.length,percent=fraction(n,all),Icon=phaseIcons[i%phaseIcons.length]||IconCode;return <div className={`phase-section ${expanded===phase.id?'expanded':''}`} key={project.id+':'+phase.id}>
    <button type="button" className="phase-heading" onClick={()=>setExpanded(expanded===phase.id?null:phase.id)} aria-expanded={expanded===phase.id}>
     <span className={`phase-symbol tone-${tones[i%tones.length]}`}><Icon size={24} stroke={1.65}/></span><span className="phase-description"><small>{phase.id===0?'FOUNDATIONS':`PHASE ${String(phase.id).padStart(2,'0')}`}{phase.subtitle!==phase.title?' · '+phase.subtitle.toUpperCase():''}</small><strong>{phase.title}</strong></span><span className="phase-right"><b>{n}/{all}</b><span>{n===all?'COMPLETED':n?'IN PROGRESS':'UP NEXT'}</span></span><span className={`phase-arrow ${expanded===phase.id?'open':''}`}>↗</span>

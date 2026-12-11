@@ -38,7 +38,7 @@
 @media(prefers-reduced-motion:no-preference) {
   .summary-strip > .summary-tile,
   .bento-grid > .bento-card {
-    animation:dp-card-enter .48s both cubic-bezier(.2,.8,.2,1);
+    animation:dp-card-enter .4s backwards cubic-bezier(.2,.8,.2,1);
   }
   .summary-strip > :nth-child(2), .bento-grid > :nth-child(2){animation-delay:55ms}
   .summary-strip > :nth-child(3), .bento-grid > :nth-child(3){animation-delay:110ms}
@@ -48,8 +48,8 @@
     transform-origin:left center;
     animation:dp-track-enter .85s both cubic-bezier(.22,1,.36,1);
   }
-  .mosaic-cell[data-level]:not([data-level="0"]){
-    animation:dp-mosaic-pop .28s both cubic-bezier(.22,1,.36,1);
+  .mosaic-cell[data-level]{
+    animation:dp-mosaic-pop .28s backwards cubic-bezier(.22,1,.36,1);
   }
   .flower {animation:dp-sparkle 5.5s ease-in-out infinite;}
   .phase-detail {animation:dp-float-in .24s both ease-out;}
@@ -65,7 +65,7 @@
     transition:transform .22s ease,opacity .22s ease,background-color .22s ease;
   }
   .pill-link:hover, .impact-link:hover, .text-link:hover {transform:translateY(-2px);}
-  .rating-chart polyline {stroke-dasharray:1400;stroke-dashoffset:1400;animation:dp-line-draw 1.2s ease-out forwards;}
+  .rating-chart polyline {stroke-dasharray:1;stroke-dashoffset:1;animation:dp-line-draw .75s ease-out forwards;}
 }
 @keyframes dp-line-draw{to{stroke-dashoffset:0;}}
 @media(prefers-reduced-motion:reduce) {
@@ -74,4 +74,75 @@
   .mosaic-cell, .flower, .rating-chart polyline {
     animation:none!important; transform:none!important; opacity:1!important;
   }
+}
+
+.app-stage {font-variant-numeric:tabular-nums}
+.app-stage .dp-count {font:inherit;color:inherit;letter-spacing:inherit;margin:0}
+button.header-snapshot {border:none;background:none;cursor:pointer;padding:3px}
+.sync-row {display:flex;gap:20px;justify-content:space-between;font-size:13px;margin-top:8px}
+.sync-row b {text-transform:capitalize}
+button.mosaic-cell {cursor:pointer;border:none;padding:0}
+.mosaic-cell:is(:hover,:focus-visible) {outline:2px solid var(--lavender-strong);outline-offset:1px;z-index:1}
+.work-card select {cursor:pointer;border:0;color:var(--text);background:var(--secondary)}
+.work-card .mosaic {max-height:160px;aspect-ratio:16/7;margin:auto;width:100%}
+.work-card .mosaic-cell {aspect-ratio:auto;height:100%}
+.overview-grid .rating-chart svg {height:100px;cursor:crosshair;touch-action:pan-y}
+.rating-chart .axis span:nth-child(2) {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center;flex:1;padding-inline:6px}
+.chart-pin {filter:drop-shadow(0 0 6px var(--lavender-strong))}
+.orbit-card[data-difficulty="true"] .goal-views .orbit-center {opacity:1}
+.goal-views .orbit-center {justify-content:flex-start}
+.goal-views .orbit-copy[aria-hidden="true"] {opacity:0}
+.goal-views .goal-difficulty {left:calc(44% + 10px)}
+.overview-grid>.orbit-card .goal-views .goal-orbit {width:44%!important;max-width:150px;height:auto!important;aspect-ratio:1;flex-shrink:0}
+.goal-views .diff-row {min-width:0}
+.goal-views .diff-text {font-size:12px}
+.refresh-line {position:fixed;inset:0 0 auto;height:3px;z-index:300;background:var(--lavender-strong)}
+.burst {pointer-events:none;position:fixed;left:50%;top:50%;z-index:200}
+.burst i {position:absolute;width:7px;height:12px;border-radius:2px;opacity:0}
+.remaining {display:inline-block}
+@keyframes scatter {from{transform:translateY(10px);opacity:1}to{transform:translateY(155px) rotate(210deg);opacity:0}}
+@keyframes spin {to{rotate:360deg}}
+@keyframes sweep {from{translate:-100%}to{translate:300%}}
+@keyframes ripple {50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--lavender) 25%,transparent)}}
+@keyframes shimmer {to{background-position:-200% 0}}
+@keyframes tick {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference) {
+ .summary-strip>:nth-child(5){animation-delay:200ms}
+ .summary-tile,.overview-grid>.bento-card {transition:translate .18s,box-shadow .18s,scale .28s cubic-bezier(.2,1.6,.5,1)}
+ .summary-tile:active,.circle-more:active,.phase-dot:active,.bubble-arrow:active,.theme-toggle:active {scale:.98;transition-duration:90ms}
+ .tile-bottom svg,.tile-top i,.orbit-copy,.mosaic-cell,.milestone-line>span {transition:translate .18s,opacity .2s,scale .18s,rotate .18s}
+ .summary-tile:hover .tile-bottom svg {translate:3px -3px}
+ .summary-tile:hover .tile-top i {rotate:9deg}
+ .mosaic-cell:hover {scale:1.18}
+ .mosaic:has(button:hover) button:not(:hover) {opacity:.68}
+ .goal-difficulty .diff-row {opacity:0;translate:0 6px;transition:opacity .2s,translate .2s}
+ [data-difficulty=true] .diff-row {opacity:1;translate:0}
+ [data-difficulty=true] .diff-row:nth-child(2){transition-delay:50ms}
+ [data-difficulty=true] .diff-row:nth-child(3){transition-delay:100ms}
+ .remaining,.orbit-text strong {animation:dp-float-in .24s}
+ .phase-meter>span {transition:width .45s ease-out}
+ .milestone-line.is-done>span {opacity:.62}
+ .milestone-line input:checked+svg {animation:tick .25s}
+ .burst i {animation:scatter .75s ease-out}
+ .burst i:nth-child(even) {animation-duration:.64s}
+ .spinning {animation:spin .8s linear infinite}
+ .refresh-line {width:35%;animation:sweep 1s linear infinite}
+ .app-stage[aria-busy=true] .tile-number {background:linear-gradient(105deg,#ffffff18,#ffffff77,#ffffff18) 0 0/200% 100%;border-radius:10px;animation:shimmer 1s infinite}
+ .phase-dot.selected>span,.status-dot {animation:ripple 3s infinite}
+ ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+ ::view-transition-new(root){z-index:1}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ .summary-strip .summary-tile:hover,.overview-grid>.bento-card:hover {transform:none;translate:0 -3px;box-shadow:0 9px 22px #100b2420}
+ :is(.summary-tile,.bento-card):hover::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(180px at var(--pointer,50% 50%),#ffffff1a,transparent)}
+}
+@media(prefers-reduced-motion:reduce) {
+ *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .summary-tile:hover,.bento-card:hover {transform:none}
+}
+.app-stage[aria-busy=true] .tile-number {color:transparent;width:70%;background-color:#25254015;border-radius:10px}
+@keyframes endpoint {50%{filter:drop-shadow(0 0 10px var(--lavender-strong));stroke-width:5}}
+@media(prefers-reduced-motion:no-preference){
+ .rating-chart:not(:hover) .chart-pin {animation:endpoint 3s ease-in-out infinite}
+ .chart-pin {transition:cx 90ms ease-out,cy 90ms ease-out}
 }
