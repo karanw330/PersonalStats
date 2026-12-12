@@ -1,12 +1,9 @@
+@import "./burgundy.css";
+
 :root,[data-mantine-color-scheme="light"]{
  --page:#e9e9eb;--shell:#f8f7fa;--card:#ffffff;--text:#18191d;--muted:#84868f;--outline:#efeff2;
  --secondary:#f5f5f8;--black:#18191b;--lavender:#c1b2ff;--lavender-strong:#9c87ec;--yellow:#ffe4a1;--coral:#ffaac0;--mint:#aee5d4;
  --orbit-track:#f1eff6;--hover:#f8f7fa;--shadow:0 25px 70px rgba(22,22,35,.09);
-}
-[data-mantine-color-scheme="dark"]{
- --page:#101019;--shell:#171721;--card:#22222e;--text:#f7f6f8;--muted:#aaa9b6;--outline:#373642;
- --secondary:#2b2b38;--black:#0f0f16;--lavender:#b5a1fd;--lavender-strong:#c3b3ff;--yellow:#f7da89;--coral:#ff9fb9;--mint:#9de2d2;
- --orbit-track:#3b3a4b;--hover:#30303d;--shadow:0 25px 70px rgba(0,0,0,.34);
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text);font-family:'DM Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased}

@@ -1,0 +1,155 @@
+/* The default dark scheme. Keep light-mode controls and chart colours independent. */
+html:root[data-mantine-color-scheme="dark"] {
+  --page:#090909;
+  --shell:#0f0f10;
+  --card:#151416;
+  --card-2:#1a181b;
+  --text:#f3eee8;
+  --muted:#a79d98;
+  --outline:#2a2428;
+  --secondary:#1d1b1e;
+  --black:#050505;
+  --accent:#5b1f2f;
+  --accent-strong:#7a2a3f;
+  --accent-soft:#a56a78;
+  --metal:#d2b48c;
+  --metal-soft:#b8956d;
+  --metal-dim:#8c735b;
+  --success:#6f8f79;
+  --warning:#b6925e;
+  --danger:#a96a6a;
+  --hover:#1b191c;
+  --shadow:0 28px 70px rgba(0,0,0,.45);
+
+  /* Existing chart series, including inline SVG and motion colours. */
+  --lavender:var(--accent-soft);
+  --lavender-strong:var(--metal-soft);
+  --mint:#aba096;
+  --yellow:var(--metal);
+  --coral:#a34c60;
+  --orbit-track:#30292c;
+  --edge:inset 0 1px 0 #ffe7c810, inset 0 0 0 1px #dcc2ad0d;
+  --enamel:linear-gradient(165deg,var(--accent-strong),var(--accent) 42%,#34141e);
+  --smoke:linear-gradient(165deg,var(--card-2),var(--card) 55%,#121113);
+  --sheen:linear-gradient(117deg,transparent 8%,#ffead708 30%,transparent 45%);
+  --wine-glass:var(--sheen),linear-gradient(135deg,#4c1b29,#2c121b 62%,#1b1014);
+
+  --mantine-color-body:var(--shell);
+  --mantine-color-text:var(--text);
+  --mantine-color-dimmed:var(--muted);
+  --mantine-color-default:var(--secondary);
+  --mantine-color-default-hover:var(--hover);
+  --mantine-color-default-border:var(--outline);
+  --mantine-primary-color-filled:var(--accent);
+  --mantine-primary-color-filled-hover:var(--accent-strong);
+  --mantine-primary-color-light:#54233170;
+  --mantine-primary-color-light-hover:#652b3c90;
+  --mantine-primary-color-light-color:var(--metal);
+  --mantine-primary-color-contrast:var(--text);
+  --mantine-color-anchor:var(--metal);
+
+  --mantine-color-violet-light:var(--mantine-primary-color-light);
+  --mantine-color-violet-light-hover:var(--mantine-primary-color-light-hover);
+  --mantine-color-violet-light-color:var(--metal);
+  --mantine-color-violet-outline:var(--accent-soft);
+  --mantine-color-violet-filled:var(--accent);
+  --mantine-color-violet-filled-hover:var(--accent-strong);
+
+  ::selection { background:var(--accent-strong); color:var(--text) }
+  :focus-visible { outline-color:var(--metal) }
+  .app-shell {
+    background:radial-gradient(ellipse 65% 420px at 12% 0%,#41142042,transparent),
+      linear-gradient(175deg,var(--black),var(--shell) 38%,var(--page));
+  }
+  .brand-mark,.avatar-menu,.logo-symbol {
+    background:var(--enamel); color:var(--metal); border-color:#53333a; box-shadow:var(--edge);
+  }
+  .brand-name span,.footer-dot,.title-asterisk,.tile-bottom svg,.monthly-delivery svg { color:var(--metal) }
+  .nav-pill:not(.active),.theme-toggle,.circle-more,.little-pill,.work-card select {
+    background:var(--smoke); box-shadow:var(--edge);
+  }
+  .nav-pill.active { color:var(--text); background:transparent }
+  .nav-pill-background,.bubble-arrow,.pill-link,.phase-dot.selected>span {
+    background:var(--enamel); color:var(--text); box-shadow:var(--edge),0 3px 10px #0004;
+  }
+  .nav-pill.active svg,.theme-toggle,.circle-more,.top-actions .mantine-ActionIcon-root { color:var(--metal) }
+  .nav-pill:not(.active):hover,.theme-toggle:hover,.circle-more:hover,.milestone-line:hover {
+    background:var(--hover); border-color:var(--metal-dim); box-shadow:inset 0 0 0 1px #d2b48c38;
+  }
+  /* Some platforms paint the asterisk as a full-colour emoji. */
+  .flower span,.auth-caption span,.footer-dot {
+    color:var(--metal); filter:grayscale(1) sepia(.55);
+  }
+  .flower span { opacity:.64 }
+  .status-dot { background:var(--success) }
+
+  /* Inset outlines keep the card measurements unchanged. */
+  .summary-tile,.bento-card,.auth-card {
+    background:var(--smoke); color:var(--text); box-shadow:var(--edge),0 6px 16px #0002;
+  }
+  .summary-tile { background:var(--sheen),var(--smoke) }
+  .summary-tile:first-child,.mission-overview,.mission-banner,.report-hero {
+    background:var(--wine-glass); color:var(--text);
+  }
+  .summary-tile:first-child .tile-number,.orbit-text strong { color:var(--metal) }
+  .tile-top>span { color:#c6bbb3 }
+  .tile-top i,.card-icon,.phase-symbol,.insight-symbol,.teaser-num {
+    color:var(--metal); background:linear-gradient(150deg,#47232c,#25191d); box-shadow:var(--edge);
+  }
+  .tile-top i { background:#09070966 }
+  .tile-bottom span { opacity:.76 }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .summary-strip .summary-tile:hover,.overview-grid>.bento-card:hover {
+      box-shadow:inset 0 1px 0 #ffe7c822,inset 0 0 0 1px #d2b48c26,0 9px 22px #0005;
+    }
+    :is(.summary-tile,.bento-card):hover::after {
+      background:radial-gradient(220px at var(--pointer,50% 50%),#ffe9d309,transparent);
+    }
+  }
+
+  /* Activity intensity increases in luminance, including the legend. */
+  :is(.mosaic-cell,.mosaic-legend i)[data-level="1"] { background:var(--accent) }
+  :is(.mosaic-cell,.mosaic-legend i)[data-level="2"] { background:var(--accent-strong) }
+  :is(.mosaic-cell,.mosaic-legend i)[data-level="3"] { background:#974256 }
+  :is(.mosaic-cell,.mosaic-legend i)[data-level="4"] { background:#b16676 }
+  .rating-chart stop { stop-color:var(--accent-strong) }
+  .rating-chart { --lavender-strong:#bc7183 }
+  .rating-chart .chart-pin { fill:var(--metal); filter:drop-shadow(0 1px 3px #0008) }
+  .phase-meter span { background:linear-gradient(90deg,var(--accent-strong),var(--accent-soft)) }
+  .phase-dot.complete>span,.exit-criteria,.priority-chip.low { background:#1b2b23; color:#acc4b1 }
+  .phase-dot.selected>span { border-color:var(--metal-soft) }
+  .priority-chip.high,.error-msg { background:#391d23; color:color-mix(in srgb,var(--danger),white 38%) }
+  .priority-chip.medium,.yellow-chip { background:color-mix(in srgb,var(--warning) 16%,var(--card)); color:var(--metal) }
+  .mission-overview p,.mission-score strong span,.report-hero p { color:#c4b4af }
+  .mission-overview .overline,.report-hero .overline,.report-hero h2 i { color:var(--metal) }
+
+  /* Vault and Mantine controls, including portal content. */
+  .auth-stage { background:var(--page); color:var(--text) }
+  .auth-light-1 { background:var(--accent); opacity:.28 }
+  .auth-light-2 { background:var(--metal-dim); opacity:.09 }
+  .auth-card { background:var(--sheen),var(--smoke); box-shadow:var(--edge),var(--shadow) }
+  .auth-card h1 em,.auth-caption span { color:var(--metal) }
+  .auth-eyebrow,.auth-card>p,.auth-foot,.auth-caption { color:var(--muted) }
+  .auth-wave span:nth-child(n) { background:var(--enamel) }
+  .auth-wave span:nth-child(5n) { background:linear-gradient(var(--metal),var(--metal-dim)) }
+  .mantine-Modal-content,.mantine-Modal-header,.mantine-Popover-dropdown,.mantine-Menu-dropdown,
+  .mantine-Select-dropdown,.mantine-Notification-root,.mantine-Tooltip-tooltip {
+    background:var(--card-2); color:var(--text); border-color:var(--outline);
+  }
+  .mantine-Input-input { background:var(--shell); border-color:#44373b; color:var(--text) }
+  .mantine-Input-input::placeholder,.mantine-PasswordInput-innerInput::placeholder { color:var(--muted) }
+  .mantine-Input-input:focus-within { border-color:var(--metal-soft) }
+  .mantine-Checkbox-input:not(:checked) { background:var(--shell); border-color:var(--metal-dim) }
+  .mantine-Checkbox-input:checked { background:var(--accent); border-color:var(--accent-soft) }
+  :is(.bento-grid,.dialog-stack) .mantine-Button-root:is([data-variant="light"],[data-variant="subtle"]):not([data-disabled]) {
+    color:var(--metal);
+  }
+  :is(.bento-grid,.dialog-stack) .mantine-Button-root[data-variant="light"]:not([data-disabled]) { background:var(--mantine-primary-color-light) }
+  :is(.bento-grid,.dialog-stack) .mantine-Button-root:is([data-variant="light"],[data-variant="subtle"]):not([data-disabled]):hover {
+    background:var(--mantine-primary-color-light-hover);
+  }
+  .mantine-Button-root[data-variant="filled"]:not(:disabled),.unlock-form .mantine-Button-root {
+    background:var(--enamel); color:var(--text); box-shadow:var(--edge);
+  }
+  .mantine-Button-root[data-variant="filled"]:not(:disabled):hover { background:var(--accent-strong) }
+}
