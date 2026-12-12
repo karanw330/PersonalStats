@@ -8,7 +8,9 @@ html:root[data-mantine-color-scheme="dark"] {
   --muted:#a79d98;
   --outline:#2a2428;
   --secondary:#1d1b1e;
-  --black:#050505;
+  --black:#000;
+  --porcelain:#fffcf7;
+  --ivory:#eee5d9;
   --accent:#5b1f2f;
   --accent-strong:#7a2a3f;
   --accent-soft:#a56a78;
@@ -30,7 +32,9 @@ html:root[data-mantine-color-scheme="dark"] {
   --orbit-track:#30292c;
   --edge:inset 0 1px 0 #ffe7c810, inset 0 0 0 1px #dcc2ad0d;
   --enamel:linear-gradient(165deg,var(--accent-strong),var(--accent) 42%,#34141e);
-  --smoke:linear-gradient(165deg,var(--card-2),var(--card) 55%,#121113);
+  --smoke:linear-gradient(155deg,var(--card-2),var(--card) 40%,#0a090a 72%,var(--black) 94%);
+  /* A black band above the grain keeps the deepest reflection neutral. */
+  --lacquer:linear-gradient(119deg,transparent 55%,var(--black) 79% 84%,#ffffff09 96%,transparent);
   --sheen:linear-gradient(117deg,transparent 8%,#ffead708 30%,transparent 45%);
   /* Tile a single low-opacity noise sample beneath the content. */
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='white' opacity='.018' filter='url(%23n)' d='M0 0h128v128H0z'/%3E%3C/svg%3E");
@@ -64,7 +68,7 @@ html:root[data-mantine-color-scheme="dark"] {
   :focus-visible { outline-color:var(--metal) }
   .app-shell {
     background:radial-gradient(ellipse 65% 420px at 12% 0%,#41142042,transparent),
-      linear-gradient(175deg,var(--black),var(--shell) 38%,var(--page));
+      linear-gradient(167deg,var(--black) 12%,var(--shell) 45%,var(--black) 82%,var(--page));
   }
   .brand-mark,.avatar-menu,.logo-symbol {
     background:var(--enamel); color:var(--metal); border-color:#53333a; box-shadow:var(--edge);
@@ -92,11 +96,19 @@ html:root[data-mantine-color-scheme="dark"] {
   .summary-tile,.bento-card,.auth-card {
     background:var(--rim),var(--grain),var(--smoke); color:var(--text); box-shadow:var(--edge),0 6px 16px #0002;
   }
-  .summary-tile { background:var(--rim),var(--grain),var(--sheen),var(--smoke) }
+  .summary-tile { background:var(--rim),var(--lacquer),var(--grain),var(--sheen),var(--smoke) }
   .summary-tile:first-child,.mission-overview,.mission-banner,.report-hero {
     background:var(--wine-glass); color:var(--text);
   }
-  .summary-tile:first-child .tile-number,.orbit-text strong { color:var(--metal) }
+  h1,h2,h3 { color:var(--ivory) }
+  .tile-number,.orbit-text strong,.orbit-copy strong,.engineering-summary strong,
+  .rating-number,.mission-score strong,.phase-right b,.monthly-table-row strong {
+    color:var(--porcelain);
+    text-shadow:0 0 9px #fff4de14;
+  }
+  .orbit-copy strong small,.engineering-summary strong small,.mission-score strong span,
+  .rating-number>span:not(.dp-count) { color:var(--muted); text-shadow:none }
+  .app-stage[aria-busy=true] .tile-number { color:transparent; text-shadow:none }
   .tile-top>span { color:#c6bbb3 }
   .tile-top i,.card-icon,.phase-symbol,.insight-symbol,.teaser-num {
     color:var(--metal); background:linear-gradient(150deg,#47232c,#25191d); box-shadow:var(--edge);
@@ -107,7 +119,7 @@ html:root[data-mantine-color-scheme="dark"] {
     background-color:#28171e;
     box-shadow:inset 0 1px 0 #ffe1ac47,inset 0 -1px 0 #946a4640,0 2px 4px #0003;
   }
-  .tile-bottom span { opacity:.76 }
+  .tile-bottom span { color:var(--muted); opacity:1 }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     .summary-strip .summary-tile:hover,.overview-grid>.bento-card:hover {
       box-shadow:inset 0 1px 0 #ffe7c822,inset 0 0 0 1px #d2b48c26,0 9px 22px #0005;
@@ -135,14 +147,14 @@ html:root[data-mantine-color-scheme="dark"] {
   .phase-dot.selected>span { border-color:var(--metal-soft) }
   .priority-chip.high,.error-msg { background:#391d23; color:color-mix(in srgb,var(--danger),white 38%) }
   .priority-chip.medium,.yellow-chip { background:color-mix(in srgb,var(--warning) 16%,var(--card)); color:var(--metal) }
-  .mission-overview p,.mission-score strong span,.report-hero p { color:#c4b4af }
+  .mission-overview p,.report-hero p { color:#c4b4af }
   .mission-overview .overline,.report-hero .overline,.report-hero h2 i { color:var(--metal) }
 
   /* Vault and Mantine controls, including portal content. */
   .auth-stage { background:var(--page); color:var(--text) }
   .auth-light-1 { background:var(--accent); opacity:.28 }
   .auth-light-2 { background:var(--metal-dim); opacity:.09 }
-  .auth-card { background:var(--rim),var(--grain),var(--sheen),var(--smoke); box-shadow:var(--edge),var(--shadow) }
+  .auth-card { background:var(--rim),var(--lacquer),var(--grain),var(--sheen),var(--smoke); box-shadow:var(--edge),var(--shadow) }
   .auth-card h1 em,.auth-caption span { color:var(--metal) }
   .auth-eyebrow,.auth-card>p,.auth-foot,.auth-caption { color:var(--muted) }
   .auth-wave span:nth-child(n) { background:var(--enamel) }
