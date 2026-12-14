@@ -1,3 +1,4 @@
+import { Encore } from "./components/Encore";
 import { flushSync } from 'react-dom';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Popover, ActionIcon, Button, PasswordInput, useMantineColorScheme, Tooltip, Menu, Modal, Badge } from '@mantine/core';
@@ -117,6 +118,7 @@ export default function App(){
    </div>
   </header>
   <main className="main-content" aria-label={NAV.find(n=>n.id===page)?.label}>
+  <Encore data={view} projects={changes?.projects} password={password}/>
   <AnimatePresence mode="wait"><motion.div key={page} initial={reduceMotion?false:{opacity:0,x:direction*18}} animate={{opacity:1,x:0}} exit={reduceMotion?{opacity:1,y:0}:{opacity:0}} transition={{duration:reduceMotion?0:.15,ease:'easeOut'}}>
    {page==='overview'&&<Overview data={view} navigate={navigate} milestoneActivity={changes?.milestoneActivity} changes={changes!} update={updateChanges}/>}
    {page==='projects'&&<Projects data={view} changes={changes!} update={updateChanges}/>}
